@@ -1,0 +1,27 @@
+import socket
+
+HOST = '172.20.10.6'
+PORT = 7000
+
+def start_echo_server():
+    server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server_socket.bind((HOST, PORT))
+    server_socket.listen()
+    print(f"Echo Server aktif di {HOST}:{PORT}, menunggu koneksi...")
+
+    conn, addr = server_socket.accept()
+    print(f"Terhubung dengan client: {addr}")
+
+    with conn:
+        while True:
+            data = conn.recv(1024)
+            if not data: #JIka tidak ada lagi, artinya client memutus koneksi
+                break
+            print(f"Menerima: {data.decode ('utf-8')} --> Mengirim balik")
+            conn.sendall(data) #Mengirim balik (echo) data yang sama
+
+    print("Koneksi dengan client selesai.")
+    server_socket.close()
+
+if __name__ == "__main__":
+    start_echo_server()
